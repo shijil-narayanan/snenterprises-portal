@@ -9,7 +9,7 @@ import SignatureBlock from './SignatureBlock';
 export default function InvoiceDocument({ invoice, fillPage = false }) {
   const totals = invoice.totals || computeTotals(invoice.items, invoice.taxType);
   const buyer = invoice.buyer || {};
-  const buyerContact = [buyer.email, buyer.mobile || buyer.phone].filter(Boolean).join(' · ');
+  const buyerMobile = buyer.mobile || buyer.phone;
   const current = useCompany();
   // The seller details saved with the invoice; older invoices use the current Settings
   const company = invoice.seller || current;
@@ -26,7 +26,8 @@ export default function InvoiceDocument({ invoice, fillPage = false }) {
           <div className="paper-strong">{buyer.name || invoice.poCompany || '—'}</div>
           {addressLines(buyer.address).map((l) => <div key={l}>{l}</div>)}
           {buyer.gst && <div><strong>GSTIN:</strong> {buyer.gst}</div>}
-          {buyerContact && <div>{buyerContact}</div>}
+          {buyer.email && <div>Email: {buyer.email}</div>}
+          {buyerMobile && <div>Mob: {buyerMobile}</div>}
         </div>
         <div className="paper-box">
           <dl className="paper-dl">

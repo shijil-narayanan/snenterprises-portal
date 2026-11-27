@@ -7,14 +7,15 @@ import { addressLines, formatDate } from '../../utils/invoice';
 
 function Party({ company }) {
   if (!company?.name) return <span className="muted">—</span>;
-  const contact = [company.email && `Email: ${company.email}`, (company.mobile || company.phone) && `Mob : ${company.mobile || company.phone}`]
-    .filter(Boolean).join(' / ');
+  const mobile = company.mobile || company.phone;
   return (
     <>
       <div className="ci-strong">{company.name}</div>
       <div>{addressLines(company.address).join(', ')}</div>
       {company.gst && <div>GSTIN: {company.gst}</div>}
-      {contact && <div className="ci-small">{contact}</div>}
+      {/* Email and mobile each on their own line */}
+      {company.email && <div className="ci-small">Email: {company.email}</div>}
+      {mobile && <div className="ci-small">Mob : {mobile}</div>}
     </>
   );
 }
