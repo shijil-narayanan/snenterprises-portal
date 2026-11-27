@@ -127,7 +127,24 @@ One-time setup:
 If you add a custom domain for the portal, add it to `ALLOWED_ORIGINS` in `email-worker/wrangler.toml` and run
 `npm run deploy:email`. Each send is recorded on the document ("Emailed to … by … on …").
 
-## Deploying to Firebase Hosting
+## Automatic deploys (GitHub Actions)
+
+Every push to `main` builds the portal and publishes it to Firebase Hosting
+(`.github/workflows/deploy.yml`); progress is under the repository's **Actions** tab. One-time setup:
+
+1. Google Cloud console (console.cloud.google.com, project *sn-enterprises-portal*) → **IAM & Admin → Service Accounts →
+   Create service account** named `github-deploy`, role **Firebase Hosting Admin** (also add **API Keys Viewer**).
+   Open it → **Keys → Add key → Create new key → JSON** (a file downloads).
+2. GitHub repository → **Settings → Secrets and variables → Actions**:
+   - **Secrets → New repository secret**: name `FIREBASE_SERVICE_ACCOUNT`, value = the whole JSON file's contents.
+   - **Variables → New repository variable**: name `VITE_EMAIL_API_URL`, value = the email Worker address.
+3. **Actions → Deploy to Firebase Hosting → Run workflow** (or push any change) to publish.
+
+Build settings for the live site are in `.env.production` (Firebase web config, which is public by design).
+Firestore rules and the email Worker are still published by hand when they change:
+`npx firebase-tools@14 deploy --only firestore:rules` and `npm run deploy:email`.
+
+## Deploying to Firebase Hosting (by hand)
 
 One-time setup on your computer:
 

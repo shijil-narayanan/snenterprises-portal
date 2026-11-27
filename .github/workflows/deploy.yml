@@ -1,0 +1,49 @@
+# Builds the portal and publishes it to Firebase Hosting on every push to main.
+# One-time setup (see README > Automatic deploys):
+#   - repository secret  FIREBASE_SERVICE_ACCOUNT  (JSON key of a Google service account allowed to deploy Hosting)
+#   - repository variable VITE_EMAIL_API_URL        (address of the email Worker; optional)
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # also allows a manual "Run workflow" from the Actions tab
+
+concurrency:
+  group: deploy-live
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Check code
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_EMAIL_API_URL: ${{ vars.VITE_EMAIL_API_URL }}
+
+      - name: Publish to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: sn-enterprises-portal
+          channelId: live
