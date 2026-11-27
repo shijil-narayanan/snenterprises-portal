@@ -1,4 +1,4 @@
-import { amountInWordsPlain, formatAmount } from '../utils/invoice';
+import { amountInWordsPlain, currencySymbol, formatAmount } from '../utils/invoice';
 import { commercialTotal, groupItemsByHsn } from '../utils/commercial';
 import DocumentHeader from './DocumentHeader';
 import { useCompany } from '../config/companySettings';
@@ -59,7 +59,7 @@ export default function CommercialInvoiceDocument({ invoice, fillPage = false })
         </div>
         <div className="ci-row ci-total">
           <div className="ci-cell ci-left">TOTAL {cur}: {amountInWordsPlain(total, cur)}.</div>
-          <div className="ci-cell ci-num ci-strong">{formatAmount(total, cur)}</div>
+          <div className="ci-cell ci-num ci-strong">{currencySymbol(cur)}{formatAmount(total, cur)}</div>
         </div>
       </div>
 
