@@ -7,6 +7,7 @@ import { downloadCommercialPdf } from '../../../utils/invoicePdf';
 import { BoxIcon, CopyIcon, EditIcon, PlusIcon, SearchIcon, TrashIcon } from '../../../components/Icons';
 import DownloadPdfButton from '../../../components/DownloadPdfButton';
 import { CreatedByCell } from '../../../components/AuditInfo';
+import { poNumbersText } from '../../../utils/po';
 
 const byInvoiceDate = (a, b) =>
   (b.invoiceDate || '').localeCompare(a.invoiceDate || '') || (b.createdAt || '').localeCompare(a.createdAt || '');
@@ -40,7 +41,7 @@ export default function CommercialInvoiceList() {
     const q = search.trim().toLowerCase();
     if (!q) return invoices;
     return invoices.filter((inv) =>
-      [inv.invoiceNumber, inv.poNumber, inv.consignee?.name, inv.destination, inv.portOfDischarge]
+      [inv.invoiceNumber, poNumbersText(inv), inv.consignee?.name, inv.destination, inv.portOfDischarge]
         .some((v) => (v || '').toLowerCase().includes(q)),
     );
   }, [invoices, search]);
@@ -121,7 +122,7 @@ export default function CommercialInvoiceList() {
                     <tr key={inv.id} className="row-link" onClick={() => navigate(`/commercial-invoices/${inv.id}`)}>
                       <td>
                         <Link to={`/commercial-invoices/${inv.id}`} onClick={stop} className="strong">{inv.invoiceNumber || '(no number)'}</Link>
-                        <div className="muted small">{inv.poNumber ? `PO ${inv.poNumber}` : `${inv.items?.length || 0} item${inv.items?.length === 1 ? '' : 's'}`}</div>
+                        <div className="muted small">{poNumbersText(inv) ? `PO ${poNumbersText(inv)}` : `${inv.items?.length || 0} item${inv.items?.length === 1 ? '' : 's'}`}</div>
                       </td>
                       <td className="nowrap">{formatDate(inv.invoiceDate)}</td>
                       <td>{inv.consignee?.name || '—'}</td>

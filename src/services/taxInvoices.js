@@ -1,5 +1,6 @@
 import { createCollectionService } from './collection';
 import { computeTotals, lineAmount } from '../utils/invoice';
+import { posRecord } from '../utils/po';
 
 const str = (v) => (v ?? '').toString().trim();
 
@@ -15,8 +16,7 @@ function toRecord(data) {
   return {
     invoiceDate: data.invoiceDate || '',
     invoiceNumber: str(data.invoiceNumber),
-    poDate: data.poDate || '',
-    poNumber: str(data.poNumber),
+    ...posRecord(data), // pos (up to 2), plus the first PO as poNumber/poDate
     poCompanyId: data.poCompanyId || '',
     poCompany: str(data.poCompany),
     // Snapshot of the buyer's details at the time of invoicing,

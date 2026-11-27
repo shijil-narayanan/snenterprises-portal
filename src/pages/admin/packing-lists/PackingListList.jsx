@@ -7,6 +7,7 @@ import { downloadPackingPdf } from '../../../utils/invoicePdf';
 import { CopyIcon, EditIcon, PlusIcon, SearchIcon, TrashIcon } from '../../../components/Icons';
 import DownloadPdfButton from '../../../components/DownloadPdfButton';
 import { CreatedByCell } from '../../../components/AuditInfo';
+import { poNumbersText } from '../../../utils/po';
 
 const byInvoiceDate = (a, b) =>
   (b.invoiceDate || '').localeCompare(a.invoiceDate || '') || (b.createdAt || '').localeCompare(a.createdAt || '');
@@ -29,7 +30,7 @@ export default function PackingListList() {
     const q = search.trim().toLowerCase();
     if (!q) return lists;
     return lists.filter((l) =>
-      [l.invoiceNumber, l.poNumber, l.consignee?.name, l.destination, l.portOfDischarge].some((v) => (v || '').toLowerCase().includes(q)),
+      [l.invoiceNumber, poNumbersText(l), l.consignee?.name, l.destination, l.portOfDischarge].some((v) => (v || '').toLowerCase().includes(q)),
     );
   }, [lists, search]);
 

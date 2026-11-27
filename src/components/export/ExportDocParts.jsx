@@ -1,6 +1,7 @@
 import { useCompany } from '../../config/companySettings';
 import SignatureBlock from '../SignatureBlock';
 import { addressLines, formatDate } from '../../utils/invoice';
+import { readPos } from '../../utils/po';
 
 // Shared blocks of the export documents (commercial invoice and packing list),
 // laid out like the paper forms.
@@ -35,8 +36,12 @@ export function ExportPartiesAndShipping({ doc: invoice }) {
           {invoice.buyerSameAsConsignee !== false ? <>Same as<br />Consignee</> : <div className="ci-left"><Party company={invoice.buyer} /></div>}
         </div>
         <div className="ci-td ci-left">
-          <div>PO No. {invoice.poNumber || '—'}</div>
-          <div>PO Date: {formatDate(invoice.poDate)}</div>
+          {(readPos(invoice).length ? readPos(invoice) : [{ number: '', date: '' }]).map((po, i) => (
+            <div key={i} className={i ? 'ci-po-next' : undefined}>
+              <div>PO No. {po.number || '—'}</div>
+              <div>PO Date: {formatDate(po.date)}</div>
+            </div>
+          ))}
         </div>
         <div className="ci-td ci-right">
           <div>Date : {formatDate(invoice.invoiceDate)}</div>

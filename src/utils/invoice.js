@@ -61,8 +61,7 @@ export const emptyItem = () => ({ productId: '', description: '', hsnCode: '', q
 export const emptyInvoice = () => ({
   invoiceDate: todayISO(),
   invoiceNumber: '',
-  poDate: '',
-  poNumber: '',
+  pos: [{ number: '', date: '' }],
   poCompanyId: '',
   poCompany: '',
   buyer: null,

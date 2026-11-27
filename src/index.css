@@ -698,3 +698,15 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
   .table th, .table td { padding-left: 8px; padding-right: 8px; }
   .table-wrap { max-width: 100%; }
 }
+
+/* Purchase orders (up to 2) */
+.po-fields { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; }
+.po-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; align-items: end; }
+.po-row.po-row-multi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; }
+.po-remove { margin-bottom: 4px; }
+@media screen and (max-width: 800px) {
+  .po-row, .po-row.po-row-multi { grid-template-columns: minmax(0, 1fr) 34px; }
+  .po-row > .field { grid-column: 1; }
+  .po-row > .po-remove { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+}
+.ci-po-next { margin-top: 4px; }

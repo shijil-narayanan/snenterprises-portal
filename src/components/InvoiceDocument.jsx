@@ -4,11 +4,13 @@ import { addressLines, amountInWords, computeTotals, formatDate, formatMoney } f
 import InvoiceTotals from '../pages/admin/tax-invoices/InvoiceTotals';
 import DocumentHeader from './DocumentHeader';
 import SignatureBlock from './SignatureBlock';
+import { readPos } from '../utils/po';
 
 /** The printable tax invoice. Used on the invoice page, for printing and for PDF downloads. */
 export default function InvoiceDocument({ invoice, fillPage = false }) {
   const totals = invoice.totals || computeTotals(invoice.items, invoice.taxType);
   const buyer = invoice.buyer || {};
+  const pos = readPos(invoice);
   const buyerMobile = buyer.mobile || buyer.phone;
   const current = useCompany();
   // The seller details saved with the invoice; older invoices use the current Settings
@@ -33,8 +35,8 @@ export default function InvoiceDocument({ invoice, fillPage = false }) {
           <dl className="paper-dl">
             <dt>Invoice No.</dt><dd className="paper-strong">{invoice.invoiceNumber}</dd>
             <dt>Invoice Date</dt><dd>{formatDate(invoice.invoiceDate)}</dd>
-            <dt>PO No.</dt><dd>{invoice.poNumber || '—'}</dd>
-            <dt>PO Date</dt><dd>{formatDate(invoice.poDate)}</dd>
+            <dt>PO No.</dt><dd>{pos.length ? pos.map((po, i) => <div key={i}>{po.number || '—'}</div>) : '—'}</dd>
+            <dt>PO Date</dt><dd>{pos.length ? pos.map((po, i) => <div key={i}>{formatDate(po.date)}</div>) : '—'}</dd>
             <dt>Payment Terms</dt><dd>{invoice.paymentTerms || '—'}</dd>
             <dt>Currency</dt><dd>{invoice.currency}{taxLabel ? ` · ${taxLabel}` : ''}</dd>
           </dl>

@@ -1,4 +1,12 @@
 import { formatAmount, formatDate, formatMoney } from './invoice';
+import { readPos } from './po';
+
+// ", against your PO KC/889" or ", against your POs KC/889 and KC/901"
+function againstPo(doc) {
+  const nums = readPos(doc).map((p) => p.number).filter(Boolean);
+  if (!nums.length) return '';
+  return nums.length === 1 ? `, against your PO ${nums[0]}` : `, against your POs ${nums.join(' and ')}`;
+}
 
 /** Default subject and message for emailing a document; the user can edit both. */
 export function defaultEmail(kind, doc, company) {
@@ -8,13 +16,13 @@ export function defaultEmail(kind, doc, company) {
     const total = formatMoney(doc.totals?.grandTotal, doc.currency);
     return {
       subject: `Tax Invoice ${doc.invoiceNumber} from ${company.name}`,
-      message: `${greeting}\n\nPlease find attached Tax Invoice ${doc.invoiceNumber} dated ${formatDate(doc.invoiceDate)} for ${total}${doc.poNumber ? `, against your PO ${doc.poNumber}` : ''}.\n\nKindly acknowledge receipt.\n\nRegards,\n${signature}`,
+      message: `${greeting}\n\nPlease find attached Tax Invoice ${doc.invoiceNumber} dated ${formatDate(doc.invoiceDate)} for ${total}${againstPo(doc)}.\n\nKindly acknowledge receipt.\n\nRegards,\n${signature}`,
     };
   }
   if (kind === 'commercial') {
     return {
       subject: `Commercial Invoice ${doc.invoiceNumber} from ${company.name}`,
-      message: `${greeting}\n\nPlease find attached Commercial Invoice ${doc.invoiceNumber} dated ${formatDate(doc.invoiceDate)} for ${doc.currency} ${formatAmount(doc.total, doc.currency)}${doc.poNumber ? `, against your PO ${doc.poNumber}` : ''}.\n\nKindly acknowledge receipt.\n\nRegards,\n${signature}`,
+      message: `${greeting}\n\nPlease find attached Commercial Invoice ${doc.invoiceNumber} dated ${formatDate(doc.invoiceDate)} for ${doc.currency} ${formatAmount(doc.total, doc.currency)}${againstPo(doc)}.\n\nKindly acknowledge receipt.\n\nRegards,\n${signature}`,
     };
   }
   return {

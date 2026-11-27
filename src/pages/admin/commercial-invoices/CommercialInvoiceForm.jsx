@@ -29,6 +29,7 @@ import { amountInWordsPlain, formatAmount, lineAmount } from '../../../utils/inv
 import { AuditLine } from '../../../components/AuditInfo';
 import { sellerSnapshot } from '../../../config/companySettings';
 import { ensureCompanySettings } from '../../../services/settings';
+import { formPos } from '../../../utils/po';
 import {
   commercialTotal,
   emptyCommercialInvoice,
@@ -83,6 +84,7 @@ export default function CommercialInvoiceForm() {
           setMeta(inv);
           const base = emptyCommercialInvoice();
           initial = { ...base, ...inv, marks: { ...base.marks, ...inv.marks }, items: inv.items?.length ? inv.items : [emptyCommercialItem()] };
+          initial.pos = formPos(inv);
           delete initial.id; delete initial.createdAt; delete initial.updatedAt; delete initial.total;
         } else {
           initial = { ...emptyCommercialInvoice(), invoiceNumber: suggestCommercialNumber(all) };

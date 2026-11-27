@@ -5,6 +5,7 @@ import { packageNumbers, shippingFromCompany } from '../../utils/commercial';
 import { companySnapshot } from '../../utils/exportForm';
 import DateInput from '../DateInput';
 import SearchSelect from '../SearchSelect';
+import PoFields from '../PoFields';
 
 // Form sections shared by the commercial invoice and packing list forms.
 // Each takes the form state and a setForm(updater) function.
@@ -55,14 +56,7 @@ export function InvoiceDetailsSection({ step, form, setForm, errors, numberLabel
           <DateInput value={form.invoiceDate} onChange={(v) => update({ invoiceDate: v })} required />
           <FieldError message={errors.invoiceDate} />
         </label>
-        <label className="field">
-          <span>PO number <em className="optional">optional</em></span>
-          <input className="input" value={form.poNumber} onChange={(e) => update({ poNumber: e.target.value })} />
-        </label>
-        <label className="field">
-          <span>PO date <em className="optional">optional</em></span>
-          <DateInput value={form.poDate} onChange={(v) => update({ poDate: v })} />
-        </label>
+        <PoFields pos={form.pos} onChange={(pos) => update({ pos })} />
       </div>
     </section>
   );

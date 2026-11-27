@@ -1,5 +1,6 @@
 import { getCompany } from '../config/companySettings';
 import { todayISO } from './invoice';
+import { formPos } from './po';
 
 const num = (v) => Number(v) || 0;
 const round3 = (n) => Math.round(n * 1000) / 1000;
@@ -11,8 +12,7 @@ export const emptyPackingList = () => ({
   commercialInvoiceId: '',
   invoiceNumber: '',
   invoiceDate: todayISO(),
-  poNumber: '',
-  poDate: '',
+  pos: [{ number: '', date: '' }],
   consigneeId: '',
   consignee: null,
   buyerSameAsConsignee: true,
@@ -104,11 +104,12 @@ export const formatQty = (v) => num(v).toLocaleString('en-US', { maximumFraction
  */
 export function packingListFromCommercial(ci) {
   const base = emptyPackingList();
-  const keep = ['invoiceNumber', 'invoiceDate', 'poNumber', 'poDate', 'consigneeId', 'consignee', 'buyerSameAsConsignee',
+  const keep = ['invoiceNumber', 'invoiceDate', 'consigneeId', 'consignee', 'buyerSameAsConsignee',
     'buyerId', 'buyer', 'origin', 'destination', 'vesselFlight', 'originPort', 'portOfDischarge', 'destinationPort',
     'deliveryTerms', 'lut', 'notes'];
   const result = { ...base, commercialInvoiceId: ci.id || '' };
   keep.forEach((k) => { if (ci[k] !== undefined && ci[k] !== null) result[k] = ci[k]; });
+  result.pos = formPos(ci); // both POs of the invoice
   result.marks = { ...base.marks, ...ci.marks };
   result.items = (ci.items || []).length
     ? ci.items.map((it) => ({

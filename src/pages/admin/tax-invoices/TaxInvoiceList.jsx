@@ -5,6 +5,7 @@ import { formatDate, formatMoney, todayISO } from '../../../utils/invoice';
 import { CopyIcon, EditIcon, PlusIcon, SearchIcon, TrashIcon } from '../../../components/Icons';
 import DownloadPdfButton from '../../../components/DownloadPdfButton';
 import { CreatedByCell } from '../../../components/AuditInfo';
+import { poNumbersText } from '../../../utils/po';
 
 // Newest invoice date first, then most recently created
 const byInvoiceDate = (a, b) =>
@@ -36,7 +37,7 @@ export default function TaxInvoiceList() {
     const q = search.trim().toLowerCase();
     if (!q) return invoices;
     return invoices.filter((inv) =>
-      [inv.invoiceNumber, inv.poNumber, inv.poCompany].some((v) => (v || '').toLowerCase().includes(q)),
+      [inv.invoiceNumber, poNumbersText(inv), inv.poCompany].some((v) => (v || '').toLowerCase().includes(q)),
     );
   }, [invoices, search]);
 
@@ -125,7 +126,7 @@ export default function TaxInvoiceList() {
                       </td>
                       <td className="nowrap">{formatDate(inv.invoiceDate)}</td>
                       <td>{inv.poCompany || '—'}</td>
-                      <td>{inv.poNumber || '—'}</td>
+                      <td>{poNumbersText(inv) || '—'}</td>
                       <td className="num strong nowrap">{formatMoney(inv.totals?.grandTotal, inv.currency)}</td>
                       <td className="hide-sm"><CreatedByCell record={inv} /></td>
                       <td className="actions" onClick={stop}>

@@ -24,6 +24,7 @@ import { packageNumbers, suggestCommercialNumber } from '../../../utils/commerci
 import { AuditLine } from '../../../components/AuditInfo';
 import { sellerSnapshot } from '../../../config/companySettings';
 import { ensureCompanySettings } from '../../../services/settings';
+import { formPos } from '../../../utils/po';
 import {
   emptyPackingItem,
   emptyPackingList,
@@ -98,6 +99,7 @@ export default function PackingListForm() {
           setMeta(pl);
           const base = emptyPackingList();
           initial = { ...base, ...pl, marks: { ...base.marks, ...pl.marks }, items: pl.items?.length ? pl.items : [emptyPackingItem()] };
+          initial.pos = formPos(pl);
           ['id', 'createdAt', 'updatedAt', 'totals', 'packages'].forEach((k) => delete initial[k]);
           initial.items = initial.items.map(({ productId, description, hsnCode, unit, packing }) => ({ productId, description, hsnCode, unit, packing }));
         } else if (fromInvoiceId && ciList.find((c) => c.id === fromInvoiceId)) {

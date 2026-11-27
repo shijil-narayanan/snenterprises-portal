@@ -13,6 +13,8 @@ import PdfPreviewModal from '../../../components/PdfPreviewModal';
 import useFormGuards from '../../../hooks/useFormGuards';
 import { AuditLine } from '../../../components/AuditInfo';
 import { ensureCompanySettings } from '../../../services/settings';
+import PoFields from '../../../components/PoFields';
+import { formPos } from '../../../utils/po';
 import {
   addressLines,
   amountInWords,
@@ -96,7 +98,7 @@ export default function TaxInvoiceForm() {
           setMeta(inv);
           // Older invoices stored only the company name: link it to the company if the name matches
           const poCompanyId = inv.poCompanyId || companyList.find((c) => c.name === inv.poCompany)?.id || '';
-          initial = { ...emptyInvoice(), ...inv, poCompanyId, items: inv.items?.length ? inv.items : [emptyItem()] };
+          initial = { ...emptyInvoice(), ...inv, poCompanyId, pos: formPos(inv), items: inv.items?.length ? inv.items : [emptyItem()] };
         } else {
           initial = { ...emptyInvoice(), invoiceNumber: suggestInvoiceNumber(all) };
           const source = copyFromId && all.find((i) => i.id === copyFromId);
@@ -293,14 +295,7 @@ export default function TaxInvoiceForm() {
                 <DateInput value={form.invoiceDate} onChange={(v) => update({ invoiceDate: v })} required />
                 <FieldError message={errors.invoiceDate} />
               </label>
-              <label className="field">
-                <span>PO number <em className="optional">optional</em></span>
-                <input className="input" value={form.poNumber} onChange={(e) => update({ poNumber: e.target.value })} />
-              </label>
-              <label className="field">
-                <span>PO date <em className="optional">optional</em></span>
-                <DateInput value={form.poDate} onChange={(v) => update({ poDate: v })} />
-              </label>
+              <PoFields pos={form.pos} onChange={(pos) => update({ pos })} />
             </div>
           </section>
 

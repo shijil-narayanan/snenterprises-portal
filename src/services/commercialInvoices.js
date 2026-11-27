@@ -2,6 +2,7 @@ import { createCollectionService } from './collection';
 import { commercialTotal } from '../utils/commercial';
 import { lineAmount } from '../utils/invoice';
 import { emptyEvd, NATURE_OPTIONS, RULE_OPTIONS } from '../utils/evd';
+import { posRecord } from '../utils/po';
 
 const str = (v) => (v ?? '').toString().trim();
 
@@ -38,8 +39,7 @@ function toRecord(data) {
   return {
     invoiceNumber: str(data.invoiceNumber),
     invoiceDate: data.invoiceDate || '',
-    poNumber: str(data.poNumber),
-    poDate: data.poDate || '',
+    ...posRecord(data), // pos (up to 2), plus the first PO as poNumber/poDate
     consigneeId: data.consigneeId || '',
     // Snapshots: later edits to a company don't change saved invoices
     consignee: data.consignee || null,

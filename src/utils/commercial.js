@@ -9,8 +9,7 @@ export const emptyCommercialItem = () => ({ productId: '', description: '', hsnC
 export const emptyCommercialInvoice = () => ({
   invoiceNumber: '',
   invoiceDate: todayISO(),
-  poNumber: '',
-  poDate: '',
+  pos: [{ number: '', date: '' }],
   consigneeId: '',
   consignee: null,
   buyerSameAsConsignee: true,
