@@ -25,15 +25,15 @@ import { AuditLine } from '../../../components/AuditInfo';
 import { sellerSnapshot } from '../../../config/companySettings';
 import { ensureCompanySettings } from '../../../services/settings';
 import { formPos } from '../../../utils/po';
+import PackingRowsEditor from '../../../components/export/PackingRowsEditor';
 import {
   emptyPackingItem,
   emptyPackingList,
-  emptyPackingRow,
   formatQty,
   formatWeight,
   packingListFromCommercial,
+  packingError,
   packingTotals,
-  rowTotals,
   withPackageRanges,
 } from '../../../utils/packing';
 
@@ -42,12 +42,8 @@ const AUTO_NUMBERS = /^No\. 1( to \d+)?$/;
 function validate(form, usedNumbers) {
   const errors = validateExportHeader(form, usedNumbers);
   if (errors.invoiceNumber?.includes('already')) errors.invoiceNumber = 'A packing list for this invoice number already exists';
-  const items = form.items.filter((it) => it.description.trim());
-  if (!items.length) errors.items = 'Add at least one item';
-  else if (items.some((it) => !(it.packing || []).some((r) => Number(r.boxes) > 0))) errors.items = 'Enter the number of boxes for every item';
-  else if (items.some((it) => it.packing.some((r) => Number(r.grossPerBox) < Number(r.netPerBox)))) {
-    errors.items = 'Gross weight per box can’t be less than net weight per box';
-  }
+  const itemsError = packingError(form.items);
+  if (itemsError) errors.items = itemsError;
   return errors;
 }
 
@@ -156,21 +152,6 @@ export default function PackingListForm() {
   };
   const removeItem = (index) =>
     setForm((f) => ({ ...f, items: f.items.length > 1 ? f.items.filter((_, i) => i !== index) : [emptyPackingItem()] }));
-  const setRow = (itemIndex, rowIndex, changes) =>
-    setForm((f) => ({
-      ...f,
-      items: f.items.map((it, i) => (i === itemIndex ? { ...it, packing: it.packing.map((r, j) => (j === rowIndex ? { ...r, ...changes } : r)) } : it)),
-    }));
-  const addRow = (itemIndex) =>
-    setForm((f) => ({ ...f, items: f.items.map((it, i) => (i === itemIndex ? { ...it, packing: [...it.packing, emptyPackingRow()] } : it)) }));
-  const removeRow = (itemIndex, rowIndex) =>
-    setForm((f) => ({
-      ...f,
-      items: f.items.map((it, i) => (i === itemIndex
-        ? { ...it, packing: it.packing.length > 1 ? it.packing.filter((_, j) => j !== rowIndex) : [emptyPackingRow()] }
-        : it)),
-    }));
-
   // ---------- Start from a commercial invoice ----------
   const startFromInvoice = (ciId) => {
     const ci = invoices.find((c) => c.id === ciId);
@@ -343,37 +324,7 @@ export default function PackingListForm() {
                       </div>
                     </div>
 
-                    <div className="pl-pack-wrap">
-                      <table className="pl-pack-table">
-                        <thead>
-                          <tr>
-                            <th>Boxes</th><th>Pieces / box</th><th>NT. WT / box (kg)</th><th>GR. WT / box (kg)</th>
-                            <th className="num">Total NT (kg)</th><th className="num">Total GR (kg)</th><th />
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {item.packing.map((r, j) => {
-                            const t = rowTotals(r);
-                            return (
-                              <tr key={j}>
-                                <td><input type="number" min="0" step="1" className="input num" aria-label="Boxes" value={r.boxes} onChange={(e) => setRow(i, j, { boxes: e.target.value })} /></td>
-                                <td><input type="number" min="0" step="any" className="input num" aria-label="Pieces per box" value={r.piecesPerBox} onChange={(e) => setRow(i, j, { piecesPerBox: e.target.value })} /></td>
-                                <td><input type="number" min="0" step="0.001" className="input num" aria-label="Net weight per box" value={r.netPerBox} onChange={(e) => setRow(i, j, { netPerBox: e.target.value })} /></td>
-                                <td><input type="number" min="0" step="0.001" className="input num" aria-label="Gross weight per box" value={r.grossPerBox} onChange={(e) => setRow(i, j, { grossPerBox: e.target.value })} /></td>
-                                <td className="num">{formatWeight(t.net)}</td>
-                                <td className="num">{formatWeight(t.gross)}</td>
-                                <td>
-                                  <button type="button" className="icon-btn icon-btn-danger" title="Remove packing row"
-                                    aria-label={`Remove packing row ${j + 1}`} onClick={() => removeRow(i, j)}><TrashIcon size={14} /></button>
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
-                    <button type="button" className="link-btn" onClick={() => addRow(i)}><PlusIcon size={14} /> Add packing row</button>
-                    <span className="field-help pl-row-hint"> — use another row when boxes hold different quantities or weights</span>
+                    <PackingRowsEditor rows={item.packing} onChange={(packing) => setItem(i, { packing })} />
                   </div>
                 );
               })}

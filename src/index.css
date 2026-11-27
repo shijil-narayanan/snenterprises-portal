@@ -710,3 +710,14 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
   .po-row > .po-remove { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 }
 .ci-po-next { margin-top: 4px; }
+
+/* Packing list inside the commercial invoice form */
+.check-strong { font-weight: 600; margin-top: 0; }
+.ci-pack-intro { margin: 8px 0 12px; }
+.ci-pack-item { padding-left: 0; }
+.ci-pack-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 0 6px; flex-wrap: wrap; }
+.ci-pack-summary { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ci-pack-warn { background: #fff7e0; color: #7a5800; border-radius: 6px; padding: 6px 10px; font-size: 0.85rem; margin-bottom: 6px; }
+.ci-pack-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.ci-pack-totals { display: flex; gap: 18px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+@media screen and (max-width: 800px) { .ci-pack-summary { white-space: normal; } }

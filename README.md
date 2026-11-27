@@ -80,6 +80,12 @@ marks, terms, LUT). Each item has packing rows — boxes, pieces per box, net an
 from which pieces, weights, package numbers ("1 to 5") and the package count are calculated. A
 packing list can be started from a commercial invoice ("Create packing list"), which copies its details.
 
+A packing list can also be made while creating or editing a commercial invoice: tick **Create packing
+list** in the invoice form, enter the packing rows per item (with a warning when packed pieces don't
+match the invoiced quantity) and use **Preview packing list**. Saving the invoice also saves the
+packing list as its own record under Packing Lists, linked to the invoice; editing the invoice with
+the box ticked updates that linked packing list, and unticking it leaves the packing list unchanged.
+
 ## Tax invoice fields
 
 Invoice date, invoice number (auto-suggested as `SNE/<FY>/<nnn>`), up to three POs (number and date, optional), PO company,

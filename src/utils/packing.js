@@ -122,3 +122,14 @@ export function packingListFromCommercial(ci) {
     : [emptyPackingItem()];
   return result;
 }
+
+/** Checks the packing rows of the items that have a product; returns a message or ''. */
+export function packingError(items = []) {
+  const real = items.filter((it) => (it.description || '').trim());
+  if (!real.length) return 'Add at least one item';
+  if (real.some((it) => !(it.packing || []).some((r) => Number(r.boxes) > 0))) return 'Enter the number of boxes for every item';
+  if (real.some((it) => (it.packing || []).some((r) => Number(r.grossPerBox) < Number(r.netPerBox)))) {
+    return 'Gross weight per box can’t be less than net weight per box';
+  }
+  return '';
+}

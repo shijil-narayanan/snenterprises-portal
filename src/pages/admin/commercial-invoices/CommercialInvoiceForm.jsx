@@ -14,6 +14,10 @@ import PdfPreviewModal from '../../../components/PdfPreviewModal';
 import { ArrowLeftIcon, FileIcon, PlusIcon, TrashIcon } from '../../../components/Icons';
 import useFormGuards from '../../../hooks/useFormGuards';
 import EvdSection from '../../../components/export/EvdSection';
+import InvoicePackingSection from '../../../components/export/InvoicePackingSection';
+import { createPackingList, listPackingLists, updatePackingList } from '../../../services/packingLists';
+import { packingError, packingListFromCommercial, packingTotals } from '../../../utils/packing';
+import { packageNumbers } from '../../../utils/commercial';
 import { emptyEvd } from '../../../utils/evd';
 import {
   FieldError,
@@ -24,7 +28,7 @@ import {
   TermsSection,
 } from '../../../components/export/ExportFormSections';
 import { companySnapshot, validateExportHeader } from '../../../utils/exportForm';
-import { buildCommercialPdf } from '../../../utils/invoicePdf';
+import { buildCommercialPdf, buildPackingPdf } from '../../../utils/invoicePdf';
 import { amountInWordsPlain, formatAmount, lineAmount } from '../../../utils/invoice';
 import { AuditLine } from '../../../components/AuditInfo';
 import { sellerSnapshot } from '../../../config/companySettings';
@@ -37,9 +41,20 @@ import {
   suggestCommercialNumber,
 } from '../../../utils/commercial';
 
-function validate(form, usedNumbers) {
+const AUTO_NUMBERS = /^No\. 1( to \d+)?$/;
+
+// Packing rows to start an item with: one row holding the invoiced quantity
+const defaultPackingRows = (item) => [{ boxes: 1, piecesPerBox: Number(item.qty) || 1, netPerBox: 0, grossPerBox: 0 }];
+
+function validate(form, usedNumbers, { linkedPacking, packingNumbers }) {
   const errors = validateExportHeader(form, usedNumbers);
   if (!form.items.some((it) => it.description.trim())) errors.items = 'Add at least one item';
+  if (form.withPacking) {
+    const number = (form.invoiceNumber || '').trim().toLowerCase();
+    const packing = packingError(form.items);
+    if (packing) errors.packing = packing;
+    else if (!linkedPacking && number && packingNumbers.has(number)) errors.packing = 'A packing list for this invoice number already exists';
+  }
   return errors;
 }
 
@@ -64,15 +79,22 @@ export default function CommercialInvoiceForm() {
   const [loadError, setLoadError] = useState('');
   const [saveError, setSaveError] = useState('');
   const [previewInvoice, setPreviewInvoice] = useState(null);
+  const [previewPacking, setPreviewPacking] = useState(null);
+  // The packing list already made from this invoice (when editing), and numbers of other packing lists
+  const [linkedPacking, setLinkedPacking] = useState(null);
+  const [packingNumbers, setPackingNumbers] = useState(() => new Set());
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         await ensureCompanySettings(); // so defaults like the LUT come from Settings
-        const [all, companyList, productList] = await Promise.all([
-          listCommercialInvoices(), companiesService.list(), productsService.list(),
+        const [all, companyList, productList, packingLists] = await Promise.all([
+          listCommercialInvoices(), companiesService.list(), productsService.list(), listPackingLists().catch(() => []),
         ]);
+        const linked = isEdit ? packingLists.find((l) => l.commercialInvoiceId === id) || null : null;
+        setLinkedPacking(linked);
+        setPackingNumbers(new Set(packingLists.filter((l) => l !== linked).map((l) => (l.invoiceNumber || '').trim().toLowerCase())));
         if (cancelled) return;
         setCompanies(companyList);
         setProducts(productList);
@@ -85,6 +107,18 @@ export default function CommercialInvoiceForm() {
           const base = emptyCommercialInvoice();
           initial = { ...base, ...inv, marks: { ...base.marks, ...inv.marks }, items: inv.items?.length ? inv.items : [emptyCommercialItem()] };
           initial.pos = formPos(inv);
+          initial.withPacking = Boolean(linked);
+          if (linked) {
+            // Bring in the packing rows of the linked packing list (matched by product, else by position)
+            const used = new Set();
+            initial.items = initial.items.map((it, i) => {
+              let k = (linked.items || []).findIndex((p, j) => !used.has(j) && p.description === it.description && (p.productId || '') === (it.productId || ''));
+              if (k < 0 && linked.items?.[i] && !used.has(i)) k = i;
+              if (k >= 0) used.add(k);
+              const rows = k >= 0 ? linked.items[k].packing : null;
+              return { ...it, packing: rows?.length ? rows.map((r) => ({ ...r })) : defaultPackingRows(it) };
+            });
+          }
           delete initial.id; delete initial.createdAt; delete initial.updatedAt; delete initial.total;
         } else {
           initial = { ...emptyCommercialInvoice(), invoiceNumber: suggestCommercialNumber(all) };
@@ -134,14 +168,29 @@ export default function CommercialInvoiceForm() {
   };
   const addItem = () => {
     const newIndex = form.items.length;
-    setForm((f) => ({ ...f, items: [...f.items, { ...emptyCommercialItem(), unit: f.items.at(-1)?.unit || 'Nos' }] }));
+    setForm((f) => {
+      const item = { ...emptyCommercialItem(), unit: f.items.at(-1)?.unit || 'Nos' };
+      return { ...f, items: [...f.items, f.withPacking ? { ...item, packing: defaultPackingRows(item) } : item] };
+    });
     requestAnimationFrame(() => document.querySelectorAll('.li-product input')[newIndex]?.focus());
   };
   const removeItem = (index) =>
     setForm((f) => ({ ...f, items: f.items.length > 1 ? f.items.filter((_, i) => i !== index) : [emptyCommercialItem()] }));
 
+  const togglePacking = (on) =>
+    setForm((f) => ({
+      ...f,
+      withPacking: on,
+      items: on ? f.items.map((it) => (it.packing?.length ? it : { ...it, packing: defaultPackingRows(it) })) : f.items,
+    }));
+
+  // With a packing list, the package count and "No. 1 to N" come from the boxes entered
+  const packedBoxes = form.withPacking ? packingTotals(form.items.filter((it) => it.description.trim()).map((it) => ({ ...it, packing: it.packing || [] }))).boxes : 0;
+  const effectiveNumbers = form.withPacking && (!form.marks.numbers || AUTO_NUMBERS.test(form.marks.numbers)) ? packageNumbers(packedBoxes) : form.marks.numbers;
+  const marksForm = form.withPacking ? { ...form, marks: { ...form.marks, numbers: effectiveNumbers } } : form;
+
   const total = commercialTotal(form.items);
-  const allErrors = validate(form, usedNumbers);
+  const allErrors = validate(form, usedNumbers, { linkedPacking, packingNumbers });
   const errors = submitted ? allErrors : allErrors.invoiceNumber?.includes('already') ? { invoiceNumber: allErrors.invoiceNumber } : {};
 
   const productOptions = products.map((p) => ({
@@ -170,8 +219,31 @@ export default function CommercialInvoiceForm() {
       consignee: liveConsignee ? companySnapshot(liveConsignee) : form.consignee,
       buyer: form.buyerSameAsConsignee ? null : liveBuyer ? companySnapshot(liveBuyer) : form.buyer,
       seller: sellerSnapshot(),
+      ...(form.withPacking ? { packages: packedBoxes, marks: { ...form.marks, numbers: effectiveNumbers } } : {}),
     };
   };
+
+  // The packing list that goes with this invoice (same parties, POs, shipping, marks and terms)
+  const buildPacking = (invoice) => {
+    const pl = packingListFromCommercial(invoice);
+    pl.items = invoice.items.map(({ productId, description, hsnCode, unit, packing }) => ({
+      productId, description, hsnCode, unit, packing: (packing || []).map((r) => ({ ...r })),
+    }));
+    pl.notes = linkedPacking ? linkedPacking.notes || '' : invoice.notes || '';
+    pl.seller = invoice.seller;
+    const t = packingTotals(pl.items);
+    return { ...pl, totals: t, packages: t.boxes };
+  };
+  const openPackingPreview = () => {
+    setSubmitted(true);
+    const err = packingError(form.items);
+    if (err) {
+      requestAnimationFrame(() => document.querySelector('#ci-packing')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      return;
+    }
+    setPreviewPacking(buildPacking({ ...buildInvoice(), id: id || '' }));
+  };
+  const closePackingPreview = useCallback(() => setPreviewPacking(null), []);
 
   const openPreview = () => { if (checkValid()) setPreviewInvoice(buildInvoice()); };
   const closePreview = useCallback(() => setPreviewInvoice(null), []);
@@ -187,8 +259,20 @@ export default function CommercialInvoiceForm() {
     try {
       const data = buildInvoice();
       const savedId = isEdit ? (await updateCommercialInvoice(id, data), id) : await createCommercialInvoice(data);
+      let flash = isEdit ? 'Commercial invoice updated' : 'Commercial invoice created';
+      if (form.withPacking) {
+        // Also save the packing list, as its own record under Packing Lists
+        try {
+          const pl = buildPacking({ ...data, id: savedId });
+          if (linkedPacking) await updatePackingList(linkedPacking.id, pl);
+          else await createPackingList(pl);
+          flash = isEdit ? 'Commercial invoice and packing list updated' : 'Commercial invoice and packing list created';
+        } catch (err) {
+          flash = `Invoice saved, but the packing list could not be saved: ${err.message}`;
+        }
+      }
       setSavedJson(JSON.stringify(form));
-      navigate(`/commercial-invoices/${savedId}`, { state: { flash: isEdit ? 'Commercial invoice updated' : 'Commercial invoice created' } });
+      navigate(`/commercial-invoices/${savedId}`, { state: { flash } });
     } catch (err) {
       setSaveError(err.message);
       setSaving(false);
@@ -281,9 +365,11 @@ export default function CommercialInvoiceForm() {
             </label>
           </section>
 
-          <MarksSection step={5} form={form} setForm={setForm} />
-          <TermsSection step={6} form={form} setForm={setForm} />
-          <EvdSection step={7} form={form} setForm={setForm} />
+          <InvoicePackingSection step={5} form={form} setItem={setItem} onToggle={togglePacking} linked={linkedPacking}
+            error={errors.packing} onPreview={openPackingPreview} />
+          <MarksSection step={6} form={marksForm} setForm={setForm} autoPackages={form.withPacking ? packedBoxes : undefined} />
+          <TermsSection step={7} form={form} setForm={setForm} />
+          <EvdSection step={8} form={form} setForm={setForm} />
         </div>
 
         {/* Summary */}
@@ -321,6 +407,7 @@ export default function CommercialInvoiceForm() {
       </div>
 
       {previewInvoice && <PdfPreviewModal invoice={previewInvoice} onClose={closePreview} build={buildCommercialPdf} />}
+      {previewPacking && <PdfPreviewModal invoice={previewPacking} onClose={closePackingPreview} build={buildPackingPdf} />}
     </form>
   );
 }
