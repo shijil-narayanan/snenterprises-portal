@@ -40,6 +40,9 @@ export async function buildPdf(element, fileName) {
 
   try {
     flushSync(() => root.render(element));
+    // Documents use the bundled Inter font: load it before capture so html2canvas measures and draws
+    // with the same font (with the Mac system font, words in large titles overlapped).
+    if (document.fonts?.load) await Promise.all(['400', '500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 16px Inter`).catch(() => null)));
     if (document.fonts?.ready) await document.fonts.ready;
     // Wait for images (the logo) so they are in the capture
     await Promise.all(

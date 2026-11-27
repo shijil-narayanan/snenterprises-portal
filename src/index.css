@@ -193,7 +193,8 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
 .empty .btn { margin-top: 12px; }
 
 /* Invoice document (screen + print) */
-.paper { background: #fff; max-width: 900px; margin: 0 auto 24px; padding: 40px 44px; border: 1px solid #e3e8ef; border-radius: 4px; box-shadow: 0 2px 10px rgba(15,39,71,0.06); font-size: 0.9rem; line-height: 1.45; color: #111827; }
+/* Printed documents use a bundled web font so preview, print and PDF look identical on Mac and Windows */
+.paper { font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif; font-feature-settings: 'liga' 0; background: #fff; max-width: 900px; margin: 0 auto 24px; padding: 40px 44px; border: 1px solid #e3e8ef; border-radius: 4px; box-shadow: 0 2px 10px rgba(15,39,71,0.06); font-size: 0.9rem; line-height: 1.45; color: #111827; }
 .paper-boxes { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #cbd2dc; margin: 20px 0; }
 .paper-box { padding: 12px 14px; }
 .paper-box + .paper-box { border-left: 1px solid #cbd2dc; }
