@@ -1,7 +1,7 @@
-// Purchase orders on invoices: up to MAX_POS, each with an optional number and date.
+// Purchase orders on invoices: up to MAX_POS (3), each with an optional number and date.
 // Older records stored a single poNumber / poDate; they are read as a one-PO list.
 
-export const MAX_POS = 2;
+export const MAX_POS = 3;
 
 export const emptyPo = () => ({ number: '', date: '' });
 

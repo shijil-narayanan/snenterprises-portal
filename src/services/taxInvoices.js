@@ -16,7 +16,7 @@ function toRecord(data) {
   return {
     invoiceDate: data.invoiceDate || '',
     invoiceNumber: str(data.invoiceNumber),
-    ...posRecord(data), // pos (up to 2), plus the first PO as poNumber/poDate
+    ...posRecord(data), // pos (up to 3), plus the first PO as poNumber/poDate
     poCompanyId: data.poCompanyId || '',
     poCompany: str(data.poCompany),
     // Snapshot of the buyer's details at the time of invoicing,

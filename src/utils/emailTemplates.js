@@ -1,11 +1,12 @@
 import { formatAmount, formatDate, formatMoney } from './invoice';
 import { readPos } from './po';
 
-// ", against your PO KC/889" or ", against your POs KC/889 and KC/901"
+// ", against your PO KC/889" or ", against your POs KC/889, KC/901 and KC/915"
 function againstPo(doc) {
   const nums = readPos(doc).map((p) => p.number).filter(Boolean);
   if (!nums.length) return '';
-  return nums.length === 1 ? `, against your PO ${nums[0]}` : `, against your POs ${nums.join(' and ')}`;
+  if (nums.length === 1) return `, against your PO ${nums[0]}`;
+  return `, against your POs ${nums.slice(0, -1).join(', ')} and ${nums.at(-1)}`;
 }
 
 /** Default subject and message for emailing a document; the user can edit both. */

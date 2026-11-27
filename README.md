@@ -56,7 +56,7 @@ packing list saves a copy of these details when it is saved, so later changes do
 
 ## Commercial invoice fields
 
-Invoice number (suggested as `01/26-27`, per financial year) and date, up to two POs (number and date, optional),
+Invoice number (suggested as `01/26-27`, per financial year) and date, up to three POs (number and date, optional),
 consignee/importer and buyer (or "same as consignee") picked from Companies, shipping
 (origin, destination, vessel/flight, origin port, port of discharge, destination port — filled from
 the consignee's saved export details), items (product, HSN, qty + unit, price, amount; grouped by
@@ -82,7 +82,7 @@ packing list can be started from a commercial invoice ("Create packing list"), w
 
 ## Tax invoice fields
 
-Invoice date, invoice number (auto-suggested as `SNE/<FY>/<nnn>`), up to two POs (number and date, optional), PO company,
+Invoice date, invoice number (auto-suggested as `SNE/<FY>/<nnn>`), up to three POs (number and date, optional), PO company,
 currency, payment terms, line items (item, HSN, qty, rate, amount) and tax
 (CGST 9% + SGST 9%, or IGST 18%). Sub total, taxes and grand total are calculated automatically.
 

@@ -39,7 +39,7 @@ function toRecord(data) {
   return {
     invoiceNumber: str(data.invoiceNumber),
     invoiceDate: data.invoiceDate || '',
-    ...posRecord(data), // pos (up to 2), plus the first PO as poNumber/poDate
+    ...posRecord(data), // pos (up to 3), plus the first PO as poNumber/poDate
     consigneeId: data.consigneeId || '',
     // Snapshots: later edits to a company don't change saved invoices
     consignee: data.consignee || null,

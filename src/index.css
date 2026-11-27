@@ -699,7 +699,7 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
   .table-wrap { max-width: 100%; }
 }
 
-/* Purchase orders (up to 2) */
+/* Purchase orders (up to 3) */
 .po-fields { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 12px; }
 .po-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px 20px; align-items: end; }
 .po-row.po-row-multi { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; }
